@@ -498,6 +498,40 @@ namespace AccSaber.Managers
         {
             CurrentHash = hash;
             CurrentRankedMap = _api.GetLeaderboard(hash)?.Difficulties.FirstOrDefault(diff => diff.Difficulty == difficulty);
+
+            // The ranked map cache loads in the background (and can be slow when the API is). If a map is selected
+            // before it is ready, look the map up again once it has loaded so it is not wrongly shown as unranked.
+            if (!_serialHandler.MapCacheLoaded)
+                RefreshMapWhenCacheLoaded(hash, difficulty);
+        }
+
+        private async void RefreshMapWhenCacheLoaded(string hash, BeatmapDifficulty difficulty)
+        {
+            try
+            {
+                await _serialHandler.InitTask;
+
+                // Give up if the cache still failed to load, or the player has selected another map since.
+                if (!_serialHandler.MapCacheLoaded || CurrentHash != hash)
+                    return;
+
+#if NEW_VERSION
+                if (CurrentKey.difficulty != difficulty)
+                    return;
+#endif
+
+                CurrentRankedMap = _api.GetLeaderboard(hash)?.Difficulties.FirstOrDefault(diff => diff.Difficulty == difficulty);
+
+#if NEW_VERSION
+                OnLeaderboardUpdated?.Invoke(CurrentKey, CurrentLevel);
+#else
+                OnLeaderboardUpdated?.Invoke(CurrentLevel);
+#endif
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.Error(e);
+            }
         }
 
 #if NEW_VERSION
@@ -524,7 +558,7 @@ namespace AccSaber.Managers
                 AsyncLock.Releaser? theLock = await listenerLock.TryLockAsync();
                 if (theLock is null)
                 {
-                    Plugin.Log.Warn("Cannot start websocket when it is already running!");
+                    Plugin.Log.Debug("Websocket is already running, not starting it again.");
                     return;
                 }
 

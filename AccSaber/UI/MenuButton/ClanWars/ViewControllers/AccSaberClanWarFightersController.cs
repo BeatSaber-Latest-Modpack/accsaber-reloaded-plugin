@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using AccSaber.Consts;
 using AccSaber.Managers;
+using AccSaber.Models.PlayerModels;
 using AccSaber.Models.WarModels;
 using AccSaber.UI.MenuButton.ClanWars.ViewControllers.Cells;
 using AccSaber.Utils.Misc;

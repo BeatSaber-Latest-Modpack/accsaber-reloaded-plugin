@@ -37,7 +37,7 @@ namespace AccSaber.ScoreTracking
         [Inject] private readonly PlayerHeadAndObstacleInteraction wall = null!;
         [Inject] private readonly PauseController pause = null!;
         [Inject] private readonly ScoreSubmissionHandler submission = null!;
-        private StandardLevelScenesTransitionSetupDataSO? transition;
+        private StandardLevelScenesTransitionSetupData? transition;
         private GameEnergyCounter? energy = null;
         private IScoreCounterStore? store = null;
 
@@ -95,6 +95,14 @@ namespace AccSaber.ScoreTracking
 
             score = new();
 
+            // Replays (BeatLeader/ScoreSaber) are not new plays: don't track, correct the map, or submit anything.
+            string? replaySource = ReplayUtils.GetActiveReplaySource();
+            if (replaySource is not null)
+            {
+                Plugin.Log.Debug($"{replaySource} replay is playing, score tracking disabled for this level.");
+                return;
+            }
+
             store ??= ResolveStore();
             campaignVC ??= ResolveCampaignController();
             config ??= ResolveConfig()!;
@@ -148,7 +156,9 @@ namespace AccSaber.ScoreTracking
 
             if (IsCurrentLevelInvalid(currentMap))
             {
-                Plugin.Log.Critical("What?? The current map is not equal to the recorded map!!! Attempting to recorrect...");
+                // Expected when a level is started without going through song select with that difficulty
+                // selected (e.g. restarting from a re-opened results screen), so this is not an error.
+                Plugin.Log.Warn("The played map differs from the map selected in song select, correcting...");
 
 #if NEW_VERSION
                 Plugin.Log.Info($"transition level id = {transition.beatmapLevel?.levelID}, transition difficulty = {transition.beatmapKey.difficulty}");
@@ -198,12 +208,20 @@ namespace AccSaber.ScoreTracking
 
                             if (map is not null)
                             {
+                                // Always replace the recorded map with the difficulty actually being played.
+                                // (Previously this only happened when currentMap was null, which is never the
+                                // case here, so the stale song-select difficulty was kept and submission failed.)
+                                BeatmapDifficulty diff = key.difficulty;
+                                currentMap = map.Difficulties.FirstOrDefault(basicDiff => basicDiff.Difficulty == diff);
+
                                 if (currentMap is null)
                                 {
-                                    BeatmapDifficulty diff = key.difficulty;
-                                    currentMap = map.Difficulties.FirstOrDefault(basicDiff => basicDiff.Difficulty == diff);
+                                    Plugin.Log.Info($"The played difficulty ({diff}) is not AccSaber ranked, no score will be submitted.");
+                                    Unsubscribe();
+                                    return;
                                 }
-                                else if (currentMap.ParentInfo is null)
+
+                                if (currentMap.ParentInfo is null)
                                 {
                                     Plugin.Log.Warn("For some reason the difficulty was not linked to it's parent info, relinking.");
                                     map.SetDiff(currentMap);
@@ -227,13 +245,13 @@ namespace AccSaber.ScoreTracking
 
                 if (currentMap is null || IsCurrentLevelInvalid(currentMap))
                 {
-                    Plugin.Log.Critical("Current map was still not updated correctly, score submission disabled for this map.");
+                    Plugin.Log.Warn("Could not identify the played map, score submission disabled for this map.");
                     currentMap = null;
                     Unsubscribe();
                     return;
                 }
                 else
-                    Plugin.Log.Warn("Current map was fixed.");
+                    Plugin.Log.Info("Current map was fixed.");
             }
 
             score.MapDifficultyId = currentMap!.DifficultyId;
@@ -382,11 +400,11 @@ namespace AccSaber.ScoreTracking
 
         private void OnFail() => failed = true;
 
-        private void OnTransitionSetupOnDidFinishEvent(StandardLevelScenesTransitionSetupDataSO data, LevelCompletionResults results)
+        private void OnTransitionSetupOnDidFinishEvent(StandardLevelScenesTransitionSetupData data, LevelCompletionResults results)
         {
             score.UncompletedMap = results.levelEndAction != LevelCompletionResults.LevelEndAction.None || results.levelEndStateType != LevelCompletionResults.LevelEndStateType.Cleared;
 
-            gamemode = data.gameMode;
+            gamemode = data.gameMode.ToString();
 
             bool shouldSubmit;
 
@@ -416,7 +434,8 @@ namespace AccSaber.ScoreTracking
             current115Streak = 0;
         }
 
-        protected virtual StandardLevelScenesTransitionSetupDataSO? ResolveTransition() => Resources.FindObjectsOfTypeAll<StandardLevelScenesTransitionSetupDataSO>().FirstOrDefault();
+        // 1.46: the setup data is no longer a ScriptableObject; the menu's MenuTransitionsHelper owns it
+        protected virtual StandardLevelScenesTransitionSetupData? ResolveTransition() => Plugin.Container.TryResolve<MenuTransitionsHelper>()?._standardLevelScenesTransitionSetupData;
 
         protected virtual IScoreCounterStore? ResolveStore() => Plugin.Container.TryResolve<AccSaberStore>();
 

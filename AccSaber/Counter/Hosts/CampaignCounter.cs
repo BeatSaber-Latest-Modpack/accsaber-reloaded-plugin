@@ -36,7 +36,8 @@ namespace AccSaber.Counter.Hosts
         private APCalc Calc = null!;
         [Inject] private readonly ScoreController sc = null!;
         [Inject] private readonly ComboController cc = null!;
-        [Inject] private readonly ScoreCounter myScoreCounter = null!;
+        // Only bound in standard gameplay; other contexts (e.g. Custom Campaigns missions) still load Counters+ counters.
+        [InjectOptional] private readonly ScoreCounter? myScoreCounter = null;
         [Inject] private readonly PauseController pauseController = null!;
         private GameEnergyCounter energy = null!;
 
@@ -81,7 +82,7 @@ namespace AccSaber.Counter.Hosts
                 campaignVC = Plugin.Container.TryResolve<AccSaberCampaignViewController>();
                 PluginSettings = Plugin.Container.TryResolve<PluginConfig>();
 
-                if (!campaignVC.MapStarted)
+                if (myScoreCounter is null || campaignVC is null || !campaignVC.MapStarted)
                     return;
 
                 goodColor = PluginSettings.CampaignCounterGoodColor.Color();
@@ -225,8 +226,8 @@ namespace AccSaber.Counter.Hosts
                         break;
                     case CampaignModel.CampaignRequirementType.MISTAKES:
                         action0 = ActionEvent0(MistakeCounter);
-                        myScoreCounter.OnMistake += action0;
-                        cleanupActions.Add(() => myScoreCounter.OnMistake -= action0);
+                        myScoreCounter!.OnMistake += action0;
+                        cleanupActions.Add(() => myScoreCounter!.OnMistake -= action0);
 
                         lineData[i] = new(SelectContent(i, "N0", "mistakes"));
                         break;

@@ -1616,8 +1616,8 @@ namespace AccSaber.UI.MenuButton.Campaigns.ViewControllers
 
 #if NEW_VERSION
                     IEnumerable<BeatmapKey> keys = level.GetBeatmapKeys();
-                    BeatmapCharacteristicSO standard = level.GetCharacteristics().FirstOrDefault(c => string.Equals(c.serializedName, Map.Characteristic, StringComparison.OrdinalIgnoreCase));
-                    BeatmapKey key = new(level.levelID, standard, EnumUtils.ReloadedDiffToDiff(Map.Difficulty));
+                    BeatmapDifficulty mapDifficulty = EnumUtils.ReloadedDiffToDiff(Map.Difficulty);
+                    BeatmapKey key = keys.FirstOrDefault(k => k.difficulty == mapDifficulty && string.Equals(k.characteristic.SerializedName(), Map.Characteristic, StringComparison.OrdinalIgnoreCase));
 
                     campaignFlow.ShowLeaderboard(key);
 

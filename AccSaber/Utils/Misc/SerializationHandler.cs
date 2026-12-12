@@ -341,7 +341,21 @@ namespace AccSaber.Utils.Misc
 
         public AccSaberBasicMap? GetMapByHash(string hash) => cachedMaps[hash];
 
-        public bool TryGetMapByHash(string hash, out AccSaberBasicMap map) => cachedMaps.TryGetValue(hash, out map);
+        /// <summary>
+        /// True once the ranked map cache has been loaded. Until then, map lookups find nothing.
+        /// </summary>
+        public bool MapCacheLoaded => cachedMaps is not null;
+
+        public bool TryGetMapByHash(string hash, out AccSaberBasicMap map)
+        {
+            if (cachedMaps is null)
+            {
+                map = null!;
+                return false;
+            }
+
+            return cachedMaps.TryGetValue(hash, out map);
+        }
 
         public AccSaberBasicMap? GetMapByDiffId(Guid id)
         {
