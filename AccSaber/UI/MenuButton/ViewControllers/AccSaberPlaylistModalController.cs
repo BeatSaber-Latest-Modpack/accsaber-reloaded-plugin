@@ -69,7 +69,11 @@ namespace AccSaber.UI.MenuButton.ViewControllers
         private bool CellsNotLoading => !CellsLoading;
 
         [UIValue("goToPlaylist")]
-        private bool GoToPlaylist { get; set; }
+        private bool GoToPlaylist
+        {
+            get => PC.GoToPlaylist;
+            set => PC.GoToPlaylist = value;
+        }
 
         private Action? CloseMenu => GoToPlaylist ? mainFlowCoordinator.CloseToMainMenu : null;
 
@@ -141,12 +145,6 @@ namespace AccSaber.UI.MenuButton.ViewControllers
                 return;
 
             categoryModal.AttachTo(modal);
-
-            if (GoToPlaylist != PC.GoToPlaylist)
-            {
-                GoToPlaylist = PC.GoToPlaylist;
-                NotifyPropertyChanged(nameof(GoToPlaylist));
-            }
 
             parsed = true;
         }
