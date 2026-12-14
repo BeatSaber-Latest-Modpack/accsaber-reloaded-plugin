@@ -95,6 +95,14 @@ namespace AccSaber.ScoreTracking
 
             score = new();
 
+            // Replays (BeatLeader/ScoreSaber) are not new plays: don't track, correct the map, or submit anything.
+            string? replaySource = ReplayUtils.GetActiveReplaySource();
+            if (replaySource is not null)
+            {
+                Plugin.Log.Debug($"{replaySource} replay is playing, score tracking disabled for this level.");
+                return;
+            }
+
             store ??= ResolveStore();
             campaignVC ??= ResolveCampaignController();
             config ??= ResolveConfig()!;
