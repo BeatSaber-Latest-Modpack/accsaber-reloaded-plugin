@@ -791,9 +791,10 @@ namespace AccSaber.UI.MenuButton.Campaigns.ViewControllers
             RecordPlayMethod?.Invoke(null, null);
 
 #if V42
+            BeatmapKey beatmapKeyToStart = CurrentBeatMapKey;
             _menuTransitionsHelper.StartStandardLevel(
-                gameMode: "Solo",
-                beatmapKey: CurrentBeatMapKey,
+                gameMode: GameMode.Solo,
+                beatmapKey: ref beatmapKeyToStart,
                 beatmapLevel: CurrentBeatMapLevel,
                 overrideEnvironmentSettings: _playerDataModel.playerData.overrideEnvironmentSettings,
                 playerOverrideColorScheme: _playerDataModel.playerData.colorSchemesSettings.GetOverrideColorScheme(),
@@ -802,11 +803,12 @@ namespace AccSaber.UI.MenuButton.Campaigns.ViewControllers
                 playerSpecificSettings: _playerDataModel.playerData.playerSpecificSettings,
                 practiceSettings: null,
                 environmentsListModel: _environmentsListModel,
-                gameplayAdditionalInformation: new("buh"),
+                gameplayAdditionalInformation: new(backButtonText: "AccSaber"),
                 beforeSceneSwitchToGameplayCallback: null,
                 afterSceneSwitchToGameplayCallback: null,
                 levelFinishedCallback: LevelFinished,
-                levelRestartedCallback: null
+                levelRestartedCallback: null,
+                beatmapLevelData: null
             );
 #elif V41
             _menuTransitionsHelper.StartStandardLevel(
@@ -887,7 +889,7 @@ namespace AccSaber.UI.MenuButton.Campaigns.ViewControllers
 #endif
         }
 
-        private void LevelFinished(StandardLevelScenesTransitionSetupDataSO transition, LevelCompletionResults results)
+        private void LevelFinished(StandardLevelScenesTransitionSetupData transition, LevelCompletionResults results)
         {
             MapStarted = false;
 
@@ -1150,7 +1152,7 @@ namespace AccSaber.UI.MenuButton.Campaigns.ViewControllers
                     CurrentMaxNoteCount = mapData.cuttableNotesCount;
 #if NEW_VERSION
                     nps = mapData.cuttableNotesCount / beatmapLevel.songDuration;
-                    njs = beatmapLevel.GetDifficultyBeatmapData(beatmapKey.beatmapCharacteristic, beatmapKey.difficulty)?.noteJumpMovementSpeed ?? 0f;
+                    njs = beatmapLevel.GetDifficultyBeatmapData(ref beatmapKey)?.noteJumpMovementSpeed ?? 0f;
 #else
                     nps = CurrentMaxNoteCount / beatmapLevel.level.songDuration;
                     njs = beatmapLevel.noteJumpMovementSpeed;

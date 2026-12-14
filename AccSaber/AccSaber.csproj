@@ -19,6 +19,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <InternalsVisibleTo>AccSaber.Tests</InternalsVisibleTo>
+    <!-- Game version gates used by the #if blocks and conditional references below (targeting 1.46.0) -->
+    <DefineConstants>$(DefineConstants);NEW_VERSION;V40;V41;V42</DefineConstants>
   </PropertyGroup>
   <PropertyGroup Condition="$(DefineConstants.Contains('CIBuild')) OR '$(NCrunch)' == '1'">
     <DisableCopyToPlugins>True</DisableCopyToPlugins>
@@ -54,6 +56,11 @@
     </Reference>
     <Reference Include="mscorlib">
       <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\mscorlib.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <!-- Unity 6 (1.46) engine modules are built against netstandard 2.1 -->
+    <Reference Include="netstandard">
+      <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\netstandard.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Main">

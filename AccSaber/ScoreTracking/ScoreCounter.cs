@@ -37,7 +37,7 @@ namespace AccSaber.ScoreTracking
         [Inject] private readonly PlayerHeadAndObstacleInteraction wall = null!;
         [Inject] private readonly PauseController pause = null!;
         [Inject] private readonly ScoreSubmissionHandler submission = null!;
-        private StandardLevelScenesTransitionSetupDataSO? transition;
+        private StandardLevelScenesTransitionSetupData? transition;
         private GameEnergyCounter? energy = null;
         private IScoreCounterStore? store = null;
 
@@ -382,11 +382,11 @@ namespace AccSaber.ScoreTracking
 
         private void OnFail() => failed = true;
 
-        private void OnTransitionSetupOnDidFinishEvent(StandardLevelScenesTransitionSetupDataSO data, LevelCompletionResults results)
+        private void OnTransitionSetupOnDidFinishEvent(StandardLevelScenesTransitionSetupData data, LevelCompletionResults results)
         {
             score.UncompletedMap = results.levelEndAction != LevelCompletionResults.LevelEndAction.None || results.levelEndStateType != LevelCompletionResults.LevelEndStateType.Cleared;
 
-            gamemode = data.gameMode;
+            gamemode = data.gameMode.ToString();
 
             bool shouldSubmit;
 
@@ -416,7 +416,8 @@ namespace AccSaber.ScoreTracking
             current115Streak = 0;
         }
 
-        protected virtual StandardLevelScenesTransitionSetupDataSO? ResolveTransition() => Resources.FindObjectsOfTypeAll<StandardLevelScenesTransitionSetupDataSO>().FirstOrDefault();
+        // 1.46: the setup data is no longer a ScriptableObject; the menu's MenuTransitionsHelper owns it
+        protected virtual StandardLevelScenesTransitionSetupData? ResolveTransition() => Plugin.Container.TryResolve<MenuTransitionsHelper>()?._standardLevelScenesTransitionSetupData;
 
         protected virtual IScoreCounterStore? ResolveStore() => Plugin.Container.TryResolve<AccSaberStore>();
 

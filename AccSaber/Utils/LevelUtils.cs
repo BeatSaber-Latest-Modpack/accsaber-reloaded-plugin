@@ -549,7 +549,7 @@ namespace AccSaber.Utils
                         closeMenu?.Invoke();
 
 #if NEW_VERSION
-                        BeatmapKey key = level.GetBeatmapKeys().First(k => k.difficulty == cachedDiff.Difficulty && string.Equals(k.beatmapCharacteristic.serializedName, cachedDiff.Characteristic, StringComparison.OrdinalIgnoreCase));
+                        BeatmapKey key = level.GetBeatmapKeys().First(k => k.difficulty == cachedDiff.Difficulty && string.Equals(k.characteristic.SerializedName(), cachedDiff.Characteristic, StringComparison.OrdinalIgnoreCase));
 
                         LevelSelectionFlowCoordinator.State flow = new(SelectLevelCategoryViewController.LevelCategory.All, SongCore.Loader.CustomLevelsPack, in key, level);
 #else
@@ -578,7 +578,7 @@ namespace AccSaber.Utils
                                 BeatmapDifficultyMask.All,
                                 [],
                                 key.difficulty,
-                                key.beatmapCharacteristic,
+                                key.characteristic,
                                 sldv.GetField<PlayerData, StandardLevelDetailView>("_playerData"));
                             typeof(StandardLevelDetailView).GetMethod("TriggerEvent", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance).Invoke(sldv, []);
                         }
