@@ -51,7 +51,7 @@ namespace AccSaber.Managers
                     if (hash.StartsWith(CUSTOM_LEVEL_HASH))
                         hash = hash[CUSTOM_LEVEL_HASH.Length..];
 
-                    Plugin.Log.Warn("Hash was given as null, setting hash to: " + hash);
+                    Plugin.Log.Debug("No hash given (built-in level), using level id: " + hash);
                 }
 
                 return hash;
@@ -100,7 +100,7 @@ namespace AccSaber.Managers
                     if (hash.StartsWith(CUSTOM_LEVEL_HASH))
                         hash = hash[CUSTOM_LEVEL_HASH.Length..];
 
-                    Plugin.Log.Warn("Hash was given as null, setting hash to: " + hash);
+                    Plugin.Log.Debug("No hash given (built-in level), using level id: " + hash);
                 }
 
                 return hash;

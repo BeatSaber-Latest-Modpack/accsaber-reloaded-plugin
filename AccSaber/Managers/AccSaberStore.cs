@@ -558,7 +558,7 @@ namespace AccSaber.Managers
                 AsyncLock.Releaser? theLock = await listenerLock.TryLockAsync();
                 if (theLock is null)
                 {
-                    Plugin.Log.Warn("Cannot start websocket when it is already running!");
+                    Plugin.Log.Debug("Websocket is already running, not starting it again.");
                     return;
                 }
 
